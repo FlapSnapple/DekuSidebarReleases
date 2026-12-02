@@ -1,0 +1,5 @@
+# Shared dependencies for both fetch-format-update.py and update-amas.py
+praw                      # Reddit API client (both scripts)
+requests                  # DekuDeals API calls (fetch-format-update.py)
+google-api-python-client  # Google Calendar API (update-amas.py)
+tzdata                    # zoneinfo time zone data (update-amas.py)

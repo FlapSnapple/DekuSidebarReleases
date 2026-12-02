@@ -1,0 +1,44 @@
+name: Update AMA Calendar
+
+on:
+  schedule:
+    - cron: '0 13 * * *'  # 1:00 PM UTC daily
+  workflow_dispatch:        # allow manual runs from the Actions tab
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Generate config.py from secrets
+        env:
+          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+          AMA_CALENDAR_ID: ${{ secrets.AMA_CALENDAR_ID }}
+          RNINTENDOSWICHBOT_CLIENT_ID: ${{ secrets.RNINTENDOSWICHBOT_CLIENT_ID }}
+          RNINTENDOSWICHBOT_CLIENT_SECRET: ${{ secrets.RNINTENDOSWICHBOT_CLIENT_SECRET }}
+          RNINTENDOSWICHBOT_USERNAME: ${{ secrets.RNINTENDOSWICHBOT_USERNAME }}
+          RNINTENDOSWICHBOT_PASSWORD: ${{ secrets.RNINTENDOSWICHBOT_PASSWORD }}
+        run: |
+          cp config_base.py config.py
+          python3 - <<'EOF'
+          import os
+          with open('config.py', 'a') as f:
+              f.write(f"\ngoogle_api_key = {os.environ['GOOGLE_API_KEY']!r}\n")
+              f.write(f"ama_calendar_id = {os.environ['AMA_CALENDAR_ID']!r}\n")
+              f.write(f"client_id = {os.environ['RNINTENDOSWICHBOT_CLIENT_ID']!r}\n")
+              f.write(f"client_secret = {os.environ['RNINTENDOSWICHBOT_CLIENT_SECRET']!r}\n")
+              f.write(f"username = {os.environ['RNINTENDOSWICHBOT_USERNAME']!r}\n")
+              f.write(f"password = {os.environ['RNINTENDOSWICHBOT_PASSWORD']!r}\n")
+          EOF
+
+      - name: Run AMA calendar update
+        run: python3 update-amas.py
